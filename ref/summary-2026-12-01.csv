@@ -1,0 +1,14 @@
+﻿Category,Items,Total units,In use,Not working,Available
+Electronics Components,6,50,7,2,41
+Hardware Components,8,765,1,1,763
+Office Items,4,60,1,1,58
+All categories,18,875,9,4,862
+
+Items with 0 available
+ELE-0004,Digital multimeter,3,3,0,0
+
+Items with any not working
+ELE-0003,L298N motor driver,6,0,1,5
+ELE-0005,Soldering station 60W,2,0,1,1
+HW-0006,3D printer (Ender 3 V2),2,0,1,1
+OFF-0004,Office chair,12,0,1,11

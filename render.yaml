@@ -1,0 +1,24 @@
+# One-click deploy on Render's free tier.
+# Database: create a free PostgreSQL on https://neon.tech (or Supabase) and paste its
+# connection string as DATABASE_URL when Render asks.
+services:
+  - type: web
+    name: inventory-dashboard
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Inventory Owner
