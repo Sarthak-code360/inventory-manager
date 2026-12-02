@@ -33,13 +33,13 @@ Offices lose time on three questions: *Where is it? Who has it? What's broken or
 
 ![Overview](docs/overview.png)
 
-**Category sheet** — every item with its photo, ID, location, who holds it, and live availability; search, quick filters and sort.
+**Category sheet (Hardware)** — every item with its photo, ID, location, who holds it, and live availability; search, quick filters and sort.
 
-![Category sheet](docs/items.png)
+![Hardware category sheet](docs/items.png)
 
-**Issue an item** — searchable pickers for the item and the recipient (People and sign-in Users in one list).
+**Lists** — the master Locations and People that feed the dropdowns; new locations typed on an item are added here automatically.
 
-![Issue an item](docs/issue.png)
+![Lists — locations and people](docs/issue.png)
 
 ## Tech stack
 
