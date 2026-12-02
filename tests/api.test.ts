@@ -302,12 +302,11 @@ describe('permissions', () => {
     for (const r of attempts) expect(r.status).toBe(403);
   });
 
-  it('an editor can edit details and issue, but not change quantities, lists or archive', async () => {
+  it('an editor can edit details, change stock and archive, but not manage lists or users', async () => {
     const item = (await viewer.get('/api/items?category=ELE')).body.items[0] as Item;
     expect((await editor.patch(`/api/items/${item.id}`, { notes: 'Keep dry' })).status).toBe(200);
-    expect((await editor.post(`/api/items/${item.id}/stock`, { action: 'receive', qty: 1 })).status).toBe(403);
+    expect((await editor.post(`/api/items/${item.id}/stock`, { action: 'receive', qty: 1 })).status).toBe(200);
     expect((await editor.post('/api/locations', { room: 'Store' })).status).toBe(403);
-    expect((await editor.post(`/api/items/${item.id}/archive`)).status).toBe(403);
     expect((await editor.get('/api/users')).status).toBe(403);
   });
 
@@ -347,15 +346,14 @@ describe('permissions', () => {
 });
 
 describe('delete', () => {
-  it('admin can delete an item; only admin; blocked while units are issued; ID not reused', async () => {
+  it('editors and admins can delete an item (not viewers); blocked while units are issued; ID not reused', async () => {
     const r = await createItem(admin, { category: 'OFF', name: 'Desk lamp', qty_total: 2 });
     const it = r.body.item as Item;
     const a = await editor.post('/api/assignments', { item_id: it.id, person_id: rahul, qty: 1 });
-    expect((await editor.del(`/api/items/${it.id}`)).status).toBe(403);
     expect((await viewer.del(`/api/items/${it.id}`)).status).toBe(403);
-    expect((await admin.del(`/api/items/${it.id}`)).status).toBe(409);
+    expect((await editor.del(`/api/items/${it.id}`)).status).toBe(409); // blocked: a unit is issued
     await editor.post(`/api/assignments/${a.body.assignment.id}/return`, {});
-    expect((await admin.del(`/api/items/${it.id}`)).status).toBe(200);
+    expect((await editor.del(`/api/items/${it.id}`)).status).toBe(200);
     expect((await viewer.get(`/api/items/${it.id}`)).status).toBe(404);
     expect((await viewer.get(`/api/images/${it.image_id}/thumb`)).status).toBe(404);
     const next = await createItem(admin, { category: 'OFF', name: 'Desk lamp', qty_total: 1 });

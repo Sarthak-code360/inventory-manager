@@ -27,8 +27,10 @@ export function Layout({ children, minimal }: { children: ReactNode; minimal?: b
   useEffect(() => setOpen(false), [location.pathname]);
 
   const logout = async () => {
+    // Switch to the login screen immediately, then tell the server in the background.
+    queryClient.setQueryData(['me'], { user: null });
+    queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
     await post('/api/auth/logout').catch(() => undefined);
-    queryClient.clear();
     queryClient.setQueryData(['me'], { user: null });
   };
 

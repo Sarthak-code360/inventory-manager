@@ -43,7 +43,7 @@ const ITEM_HEADER = [
   'Qty: Not working',
   'Qty: Available',
   'Consumable',
-  'Notes',
+  'Description',
   'Archived',
 ];
 

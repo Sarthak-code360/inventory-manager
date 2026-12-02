@@ -37,8 +37,9 @@ how many exist, who holds them, and what is broken. Built from *Inventory Manage
 | View, search, filter, download CSV | ✓ | ✓ | ✓ |
 | Add items, edit details and photos | | ✓ | ✓ |
 | Issue items and record returns (incl. returned broken) | | ✓ | ✓ |
-| Stock changes: new stock, mark broken, repaired, thrown away, used up, stock-take correction | | | ✓ |
-| Archive / restore items, edit Lists, manage users | | | ✓ |
+| Stock changes: new stock, mark broken, repaired, thrown away, used up, stock-take correction | | ✓ | ✓ |
+| Archive / restore items, and delete items | | ✓ | ✓ |
+| Edit Lists, manage users | | | ✓ |
 | Delete items, users, mistaken assignment records, unused people/locations | | | ✓ |
 
 “Only the inventory owner changes quantities”: editors set the starting quantity when they add an item and record issues/returns, but

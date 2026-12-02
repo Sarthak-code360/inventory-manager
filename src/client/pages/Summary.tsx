@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CATEGORY_INFO, type Assignment, type CategorySummary, type Summary } from '../../shared/types';
 import { formatDate, get } from '../api';
 import { useAuth } from '../auth';
 import { ErrorBox, Spinner } from '../components/ui';
 import { IssueModal } from '../components/forms';
 import { Icon } from '../components/Icon';
+import { Combobox, type ComboOption } from '../components/Combobox';
+import { useItems } from '../hooks';
 
 const SERIES = [
   { key: 'available', label: 'Available', cls: 's-available' },
@@ -66,7 +68,18 @@ function StockBars({ rows }: { rows: CategorySummary[] }) {
 
 export function SummaryPage() {
   const { can } = useAuth();
+  const navigate = useNavigate();
   const [issuing, setIssuing] = useState(false);
+  const allItems = useItems(undefined, false);
+  const searchOptions: ComboOption[] = (allItems.data ?? []).map((i) => ({
+    id: String(i.id),
+    label: i.name,
+    sub: `${i.item_code} · ${CATEGORY_INFO[i.category].name.split(' ')[0]} · ${i.qty_available} available`,
+  }));
+  const goToItem = (id: string) => {
+    const it = (allItems.data ?? []).find((x) => String(x.id) === id);
+    if (it) navigate(`/${CATEGORY_INFO[it.category].slug}?q=${encodeURIComponent(it.item_code)}`);
+  };
   const s = useQuery({ queryKey: ['summary'], queryFn: () => get<Summary>('/api/summary') });
   const open = useQuery({
     queryKey: ['assignments', 'open', ''],
@@ -94,11 +107,17 @@ export function SummaryPage() {
             <Icon name="swap" /> Assignments
           </Link>
         </div>
-        {can('editor') && (
-          <button className="btn btn-cta" onClick={() => setIssuing(true)}>
-            <Icon name="send" /> Issue an item
-          </button>
-        )}
+        <div className="head-right">
+          <div className="global-search">
+            <Combobox value="" onChange={goToItem} options={searchOptions}
+              placeholder="Search all items…" emptyText="No matching item" />
+          </div>
+          {can('editor') && (
+            <button className="btn btn-cta" onClick={() => setIssuing(true)}>
+              <Icon name="send" /> Issue an item
+            </button>
+          )}
+        </div>
       </div>
 
       <ErrorBox error={s.error} />

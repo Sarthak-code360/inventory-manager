@@ -84,7 +84,7 @@ export function ItemDetailModal({ itemId, onClose }: { itemId: number | null; on
                 <dd>{item.is_consumable ? 'Consumable' : 'Issued and returned'}</dd>
                 {item.notes && (
                   <>
-                    <dt>Notes</dt>
+                    <dt>Description</dt>
                     <dd className="pre">{item.notes}</dd>
                   </>
                 )}
@@ -116,14 +116,14 @@ export function ItemDetailModal({ itemId, onClose }: { itemId: number | null; on
                   </button>
                 )}
                 {can('editor') && <button className="btn" onClick={() => setEdit(true)}>Edit details / photo</button>}
-                {can('admin') && <button className="btn" onClick={() => setStock(item)}>Change stock</button>}
-                {can('admin') && (
+                {can('editor') && <button className="btn" onClick={() => setStock(item)}>Change stock</button>}
+                {can('editor') && (
                   <button className="btn btn-ghost" onClick={() => archive(false)} disabled={item.qty_in_use > 0}
                     title={item.qty_in_use > 0 ? 'Record all returns first' : 'Hide this item; its history is kept'}>
                     Archive
                   </button>
                 )}
-                {can('admin') && (
+                {can('editor') && (
                   <button className="btn btn-danger-ghost" onClick={() => setConfirmDelete(true)} disabled={item.qty_in_use > 0}
                     title={item.qty_in_use > 0 ? 'Record all returns first' : 'Delete this item permanently'}>
                     <Icon name="trash" /> Delete
@@ -131,7 +131,7 @@ export function ItemDetailModal({ itemId, onClose }: { itemId: number | null; on
                 )}
               </div>
             )}
-            {item.archived_at && can('admin') && (
+            {item.archived_at && can('editor') && (
               <div className="toolbar">
                 <button className="btn" onClick={() => archive(true)}>Restore item</button>
                 <button className="btn btn-danger-ghost" onClick={() => setConfirmDelete(true)}>

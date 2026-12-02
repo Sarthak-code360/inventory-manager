@@ -108,7 +108,7 @@ export function ItemSheetPage({ category }: { category: Category }) {
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const list = (items.data ?? []).filter((i) => {
-      if (needle && !i.name.toLowerCase().includes(needle) && !i.item_code.toLowerCase().includes(needle)) return false;
+      if (needle && !`${i.name} ${i.item_code} ${i.notes}`.toLowerCase().includes(needle)) return false;
       if (loc && String(i.location_id) !== loc) return false;
       if (person && !i.holders.some((h) => String(h.person_id) === person)) return false;
       if (view === 'out' && i.qty_available > 0) return false;
@@ -163,7 +163,7 @@ export function ItemSheetPage({ category }: { category: Category }) {
       <div className="filterbar">
         <label className="search">
           <Icon name="search" />
-          <input type="search" placeholder="Search by name or ID" value={q} onChange={(e) => setParam('q', e.target.value)}
+          <input type="search" placeholder="Search name, ID or description" value={q} onChange={(e) => setParam('q', e.target.value)}
             aria-label="Search by item name" />
         </label>
         <div className="segmented" role="radiogroup" aria-label="Show">

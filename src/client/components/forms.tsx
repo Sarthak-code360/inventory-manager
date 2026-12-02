@@ -12,6 +12,8 @@ import { api, compressImage, formatDate, imageUrl, invalidateData, patch, post, 
 import { useItems, useLocations, usePeople } from '../hooks';
 import { ErrorBox, Field, fieldErrors, Modal, useToast } from './ui';
 import { Icon } from './Icon';
+import { Combobox, type ComboOption } from './Combobox';
+import { useAuth } from '../auth';
 
 // ---------- Live camera (getUserMedia): works on laptops and phones ----------
 const cameraSupported = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && window.isSecureContext;
@@ -276,7 +278,7 @@ export function ItemFormModal({
           <input type="checkbox" checked={f.is_consumable} onChange={(e) => setF((s) => ({ ...s, is_consumable: e.target.checked }))} />
           Consumable (used up, not issued and returned — e.g. screws, filament, paper)
         </label>
-        <Field label="Notes" error={fe.notes}>
+        <Field label="Description" error={fe.notes}>
           <textarea rows={2} maxLength={2000} value={f.notes} onChange={set('notes')} />
         </Field>
         <div className="form-actions">
@@ -304,6 +306,10 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
   const [note, setNote] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const { can } = useAuth();
+  const [addOpen, setAddOpen] = useState(false);
+  const [addName, setAddName] = useState('');
+  const [addBusy, setAddBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -313,10 +319,39 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
     setDate(todayLocal());
     setNote('');
     setError(null);
+    setAddOpen(false);
+    setAddName('');
   }, [open, item]);
 
-  const issuable = (allItems.data ?? []).filter((i) => !i.is_consumable && !i.archived_at);
-  const selected = item ?? issuable.find((i) => String(i.id) === itemId) ?? null;
+  const addPerson = async () => {
+    if (!addName.trim()) return;
+    setAddBusy(true);
+    setError(null);
+    try {
+      const r = await post<{ person: { id: number } }>('/api/people', { name: addName.trim() });
+      await invalidateData();
+      setPersonId(String(r.person.id));
+      setAddName('');
+      setAddOpen(false);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setAddBusy(false);
+    }
+  };
+
+  const itemOptions: ComboOption[] = (allItems.data ?? [])
+    .filter((i) => !i.archived_at)
+    .map((i) => ({
+      id: String(i.id),
+      label: i.name,
+      sub: `${i.item_code} · ${CATEGORY_INFO[i.category].name.split(' ')[0]} · ${
+        i.is_consumable ? 'consumable (used up, not issued)' : i.qty_available + ' available'
+      }`,
+      disabled: i.is_consumable || i.qty_available <= 0,
+    }));
+  const personOptions: ComboOption[] = (people.data ?? []).filter((p) => p.active).map((p) => ({ id: String(p.id), label: p.name }));
+  const selected = item ?? (allItems.data ?? []).find((i) => String(i.id) === itemId) ?? null;
   const available = selected?.qty_available ?? 0;
   const over = Number(qty) > available;
 
@@ -348,34 +383,25 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
           </p>
         ) : (
           <Field label="Item" required>
-            <select required value={itemId} onChange={(e) => setItemId(e.target.value)}>
-              <option value="">Pick an item…</option>
-              {(['ELE', 'HW', 'OFF'] as Category[]).map((c) => (
-                <optgroup key={c} label={CATEGORY_INFO[c].name}>
-                  {issuable
-                    .filter((i) => i.category === c)
-                    .map((i) => (
-                      <option key={i.id} value={i.id} disabled={i.qty_available <= 0}>
-                        {i.item_code} · {i.name} ({i.qty_available} available)
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
+            <Combobox value={itemId} onChange={setItemId} options={itemOptions} autoFocus
+              placeholder="Search any item by name, ID or description" emptyText="No matching item" />
           </Field>
         )}
         <Field label="Person" error={fe.person_id} required
-          hint={people.data && !people.data.some((p) => p.active) ? 'No people yet. The inventory owner adds them on the Lists sheet.' : undefined}>
-          <select required value={personId} onChange={(e) => setPersonId(e.target.value)}>
-            <option value="">Pick a person…</option>
-            {(people.data ?? [])
-              .filter((p) => p.active)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-          </select>
+          hint="People are the list of names you issue to (separate from sign-in Users). Manage them under Lists.">
+          <Combobox value={personId} onChange={setPersonId} options={personOptions}
+            placeholder="Search a person's name" emptyText="No matching person — add one below" />
+          {can('admin') &&
+            (addOpen ? (
+              <div className="inline-add">
+                <input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="New person's name" maxLength={120}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addPerson(); } }} autoFocus />
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => void addPerson()} disabled={addBusy}>Add</button>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setAddOpen(false)}>Cancel</button>
+              </div>
+            ) : (
+              <button type="button" className="btn-link" onClick={() => setAddOpen(true)}>+ Add a new person</button>
+            ))}
         </Field>
         <div className="grid-2">
           <Field label="Qty" error={fe.qty ?? (over && selected ? `Only ${available} available` : undefined)} required>

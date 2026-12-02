@@ -448,3 +448,31 @@ dl.kv a { color: var(--accent); }
 .confirm-text p { margin: 0 0 0.6rem; color: var(--text-2); }
 .confirm-text p:last-child { margin-bottom: 0; }
 .confirm-text strong { color: var(--text); }
+
+/* ---------- Searchable combobox ---------- */
+.combo { position: relative; }
+.combo-icon { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; display: inline-flex; }
+.combo-input { padding-left: 2.1rem; padding-right: 2rem; }
+.combo-clear { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: none; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; border-radius: 6px; }
+.combo-clear:hover { background: var(--glass-hover); color: var(--text); }
+.combo-list {
+  position: absolute; z-index: 60; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px; list-style: none;
+  max-height: 280px; overflow-y: auto; background: #2b2522; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 60%);
+}
+.combo-opt { display: flex; flex-direction: column; gap: 1px; padding: 0.45rem 0.6rem; border-radius: 7px; cursor: pointer; }
+.combo-opt.active { background: var(--glass-hover); }
+.combo-opt.disabled { opacity: 0.45; cursor: not-allowed; }
+.combo-opt-label { font-weight: 500; }
+.combo-opt-sub { font-size: 0.76rem; color: var(--muted); }
+.combo-empty { padding: 0.6rem; color: var(--muted); text-align: center; }
+.global-search { width: 260px; max-width: 100%; }
+@media (max-width: 860px) { .global-search { width: 100%; } }
+
+.head-right { display: flex; gap: 0.5rem; align-items: center; }
+.inline-add { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.inline-add input { flex: 1; }
+@media (max-width: 860px) {
+  .head-right { width: 100%; flex-direction: column; align-items: stretch; }
+  .head-right .btn-cta { width: 100%; }
+}

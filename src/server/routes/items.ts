@@ -149,7 +149,7 @@ itemsRouter.put('/:id/image', requireRole('editor'), imageUpload, async (req, re
 });
 
 /** Quantity changes owned by the inventory owner (admin), per "How quantities change". */
-itemsRouter.post('/:id/stock', requireRole('admin'), async (req, res) => {
+itemsRouter.post('/:id/stock', requireRole('editor'), async (req, res) => {
   const id = parseId(req.params.id);
   const b = stockSchema.parse(req.body);
   const item = await getDb().tx(async (q) => {
@@ -212,7 +212,7 @@ itemsRouter.post('/:id/stock', requireRole('admin'), async (req, res) => {
   res.json({ item });
 });
 
-itemsRouter.post('/:id/archive', requireRole('admin'), async (req, res) => {
+itemsRouter.post('/:id/archive', requireRole('editor'), async (req, res) => {
   const id = parseId(req.params.id);
   const item = await getDb().tx(async (q) => {
     const cur = await lockItem(q, id);
@@ -229,7 +229,7 @@ itemsRouter.post('/:id/archive', requireRole('admin'), async (req, res) => {
   res.json({ item });
 });
 
-itemsRouter.post('/:id/restore', requireRole('admin'), async (req, res) => {
+itemsRouter.post('/:id/restore', requireRole('editor'), async (req, res) => {
   const id = parseId(req.params.id);
   const item = await getDb().tx(async (q) => {
     const cur = await lockItem(q, id);
@@ -249,7 +249,7 @@ itemsRouter.post('/:id/restore', requireRole('admin'), async (req, res) => {
  * Permanently delete an item (admin). Its assignment and stock history go with it, so the
  * UI recommends Archive for anything that has been issued. Its Item ID is never reused.
  */
-itemsRouter.delete('/:id', requireRole('admin'), async (req, res) => {
+itemsRouter.delete('/:id', requireRole('editor'), async (req, res) => {
   const id = parseId(req.params.id);
   await getDb().tx(async (q) => {
     const cur = await lockItem(q, id);
