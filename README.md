@@ -39,7 +39,7 @@ Offices lose time on three questions: *Where is it? Who has it? What's broken or
 
 **Lists** — the master Locations and People that feed the dropdowns; new locations typed on an item are added here automatically.
 
-![Lists — locations and people](docs/issue.png)
+![Lists — locations and people](docs/lists.png)
 
 ## Tech stack
 
