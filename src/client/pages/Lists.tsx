@@ -7,6 +7,7 @@ import { ConfirmModal, DownloadCsv, Empty, ErrorBox, Field, Modal, Spinner, useT
 
 function LocationsPanel() {
   const { can } = useAuth();
+  const editor = can('editor');
   const admin = can('admin');
   const toast = useToast();
   const locations = useLocations();
@@ -31,7 +32,7 @@ function LocationsPanel() {
         <h2>Locations</h2>
         <div className="toolbar">
           <DownloadCsv sheet="locations" label="CSV" />
-          {admin && <button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}>+ Add location</button>}
+          {editor && <button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}>+ Add location</button>}
         </div>
       </div>
       <p className="muted small">Written as Room / Rack / Shelf / Bin. New locations typed on an item are added here automatically.</p>
@@ -39,20 +40,20 @@ function LocationsPanel() {
       {locations.isLoading ? <Spinner /> : (
         <div className="table-scroll">
           <table className="data">
-            <thead><tr><th>Location</th><th className="num">Items</th><th>Status</th>{admin && <th />}</tr></thead>
+            <thead><tr><th>Location</th><th className="num">Items</th><th>Status</th>{editor && <th />}</tr></thead>
             <tbody>
               {(locations.data ?? []).map((l) => (
                 <tr key={l.id} className={!l.active ? 'row-archived' : ''}>
                   <td>{l.label}</td>
                   <td className="num">{l.item_count}</td>
                   <td>{l.active ? 'Active' : <span className="tag">inactive</span>}</td>
-                  {admin && (
+                  {editor && (
                     <td className="actions-col nowrap">
                       <button className="btn btn-sm btn-ghost" onClick={() => setEditing(l)}>Edit</button>
                       <button className="btn btn-sm btn-ghost" onClick={() => act(() => patch(`/api/locations/${l.id}`, { active: !l.active }), l.active ? 'Location deactivated' : 'Location activated')}>
                         {l.active ? 'Deactivate' : 'Activate'}
                       </button>
-                      {l.item_count === 0 && (
+                      {admin && l.item_count === 0 && (
                         <button className="btn btn-sm btn-danger-ghost" onClick={() => setRemoving(l)}>Delete</button>
                       )}
                     </td>
@@ -128,6 +129,7 @@ function LocationModal({ value, onClose }: { value: Location | 'new' | null; onC
 
 function PeoplePanel() {
   const { can } = useAuth();
+  const editor = can('editor');
   const admin = can('admin');
   const toast = useToast();
   const people = usePeople();
@@ -152,7 +154,7 @@ function PeoplePanel() {
         <h2>People</h2>
         <div className="toolbar">
           <DownloadCsv sheet="people" label="CSV" />
-          {admin && <button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}>+ Add person</button>}
+          {editor && <button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}>+ Add person</button>}
         </div>
       </div>
       <p className="muted small">Everyone items can be issued to. People with history can be deactivated; people never issued anything can be deleted.</p>
@@ -160,7 +162,7 @@ function PeoplePanel() {
       {people.isLoading ? <Spinner /> : (
         <div className="table-scroll">
           <table className="data">
-            <thead><tr><th>Name</th><th>Email</th><th className="num">Holding</th><th>Status</th>{admin && <th />}</tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th className="num">Holding</th><th>Status</th>{editor && <th />}</tr></thead>
             <tbody>
               {(people.data ?? []).map((p) => (
                 <tr key={p.id} className={!p.active ? 'row-archived' : ''}>
@@ -168,7 +170,7 @@ function PeoplePanel() {
                   <td>{p.email}</td>
                   <td className="num">{p.open_assignments}</td>
                   <td>{p.active ? 'Active' : <span className="tag">inactive</span>}</td>
-                  {admin && (
+                  {editor && (
                     <td className="actions-col nowrap">
                       <button className="btn btn-sm btn-ghost" onClick={() => setEditing(p)}>Edit</button>
                       <button className="btn btn-sm btn-ghost" disabled={p.active && p.open_assignments > 0}
@@ -176,7 +178,7 @@ function PeoplePanel() {
                         onClick={() => act(() => patch(`/api/people/${p.id}`, { active: !p.active }), p.active ? 'Person deactivated' : 'Person activated')}>
                         {p.active ? 'Deactivate' : 'Activate'}
                       </button>
-                      {p.total_assignments === 0 && (
+                      {admin && p.total_assignments === 0 && (
                         <button className="btn btn-sm btn-danger-ghost" onClick={() => setRemovingP(p)}>Delete</button>
                       )}
                     </td>
@@ -252,7 +254,7 @@ export function ListsPage() {
     <div className="page">
       <div className="page-head">
         <div><h1>Lists</h1><p className="page-sub">Locations and people</p></div>
-        {!can('admin') && <span className="muted">Only the inventory owner can change these lists.</span>}
+        {!can('editor') && <span className="muted">Only staff can change these lists.</span>}
       </div>
       <div className="grid-lists">
         <LocationsPanel />

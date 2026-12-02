@@ -28,7 +28,7 @@ listsRouter.get('/locations', async (_req, res) => {
   res.json({ locations: rows });
 });
 
-listsRouter.post('/locations', requireRole('admin'), async (req, res) => {
+listsRouter.post('/locations', requireRole('editor'), async (req, res) => {
   const b = locationSchema.parse(req.body);
   const location = await getDb().tx(async (q) => {
     const { rows } = await q.query<{ id: number }>(
@@ -41,7 +41,7 @@ listsRouter.post('/locations', requireRole('admin'), async (req, res) => {
   res.status(201).json({ location });
 });
 
-listsRouter.patch('/locations/:id', requireRole('admin'), async (req, res) => {
+listsRouter.patch('/locations/:id', requireRole('editor'), async (req, res) => {
   const id = parseId(req.params.id);
   const b = locationSchema.partial().parse(req.body);
   const location = await getDb().tx(async (q) => {
@@ -91,7 +91,7 @@ listsRouter.get('/people', async (_req, res) => {
   res.json({ people: rows });
 });
 
-listsRouter.post('/people', requireRole('admin'), async (req, res) => {
+listsRouter.post('/people', requireRole('editor'), async (req, res) => {
   const b = personSchema.parse(req.body);
   const person = await getDb().tx(async (q) => {
     const { rows } = await q.query<{ id: number }>(
@@ -104,7 +104,7 @@ listsRouter.post('/people', requireRole('admin'), async (req, res) => {
   res.status(201).json({ person });
 });
 
-listsRouter.patch('/people/:id', requireRole('admin'), async (req, res) => {
+listsRouter.patch('/people/:id', requireRole('editor'), async (req, res) => {
   const id = parseId(req.params.id);
   const b = personSchema.partial().parse(req.body);
   const person = await getDb().tx(async (q) => {

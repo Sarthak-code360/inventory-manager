@@ -396,7 +396,7 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
           hint="Shows your People list and your sign-in Users together. Issuing to a user adds them as a person automatically.">
           <Combobox value={recipient} onChange={setRecipient} options={personOptions}
             placeholder="Search people or users" emptyText="No match — add a new person below" />
-          {can('admin') &&
+          {can('editor') &&
             (addOpen ? (
               <div className="inline-add">
                 <input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="New person's name" maxLength={120}

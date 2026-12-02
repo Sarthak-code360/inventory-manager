@@ -302,11 +302,14 @@ describe('permissions', () => {
     for (const r of attempts) expect(r.status).toBe(403);
   });
 
-  it('an editor can edit details, change stock and archive, but not manage lists or users', async () => {
+  it('an editor can edit details, change stock, archive and add list entries, but not delete lists or manage users', async () => {
     const item = (await viewer.get('/api/items?category=ELE')).body.items[0] as Item;
     expect((await editor.patch(`/api/items/${item.id}`, { notes: 'Keep dry' })).status).toBe(200);
     expect((await editor.post(`/api/items/${item.id}/stock`, { action: 'receive', qty: 1 })).status).toBe(200);
-    expect((await editor.post('/api/locations', { room: 'Store' })).status).toBe(403);
+    const loc = await editor.post('/api/locations', { room: 'Store' });
+    expect(loc.status).toBe(201);
+    expect((await editor.post('/api/people', { name: ' Editor-added person ' })).status).toBe(201);
+    expect((await editor.del(`/api/locations/${loc.body.location.id}`)).status).toBe(403); // delete stays admin-only
     expect((await editor.get('/api/users')).status).toBe(403);
   });
 
