@@ -109,7 +109,7 @@ export function SummaryPage() {
         </div>
         <div className="head-right">
           <div className="global-search">
-            <Combobox value="" onChange={goToItem} options={searchOptions}
+            <Combobox value="" onChange={goToItem} options={searchOptions} inputId="overview-search"
               placeholder="Search all items…" emptyText="No matching item" />
           </div>
           {can('editor') && (
@@ -176,7 +176,11 @@ export function SummaryPage() {
               <button className="btn btn-ghost" onClick={() => setIssuing(true)}><Icon name="send" /> Issue item</button>
             )}
             <Link className="btn btn-ghost" to="/assignments"><Icon name="undo" /> Record a return</Link>
-            <Link className="btn btn-ghost" to={`/${CATEGORY_INFO.ELE.slug}`}><Icon name="search" /> Find an item</Link>
+            <button type="button" className="btn btn-ghost" onClick={() => {
+              const el = document.getElementById('overview-search');
+              el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              (el as HTMLInputElement | null)?.focus();
+            }}><Icon name="search" /> Find an item</button>
             <Link className="btn btn-ghost" to="/lists"><Icon name="list" /> Lists</Link>
           </div>
 

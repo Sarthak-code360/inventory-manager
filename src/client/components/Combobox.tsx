@@ -21,6 +21,7 @@ export function Combobox({
   required,
   autoFocus,
   emptyText = 'No matches',
+  inputId,
 }: {
   value: string;
   onChange: (id: string) => void;
@@ -29,6 +30,7 @@ export function Combobox({
   required?: boolean;
   autoFocus?: boolean;
   emptyText?: string;
+  inputId?: string;
 }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -73,6 +75,7 @@ export function Combobox({
       </span>
       <input
         ref={inputRef}
+        id={inputId}
         type="text"
         className="combo-input"
         role="combobox"
