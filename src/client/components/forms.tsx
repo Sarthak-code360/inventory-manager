@@ -9,7 +9,7 @@ import {
   type StockAction,
 } from '../../shared/types';
 import { api, compressImage, formatDate, imageUrl, invalidateData, patch, post, todayLocal } from '../api';
-import { useItems, useLocations, usePeople } from '../hooks';
+import { useItems, useLocations, usePeople, useRecipients } from '../hooks';
 import { ErrorBox, Field, fieldErrors, Modal, useToast } from './ui';
 import { Icon } from './Icon';
 import { Combobox, type ComboOption } from './Combobox';
@@ -297,10 +297,10 @@ export function ItemFormModal({
 // ---------- Issue to a person ----------
 export function IssueModal({ open, onClose, item }: { open: boolean; onClose: () => void; item?: Item | null }) {
   const toast = useToast();
-  const people = usePeople();
+  const recipients = useRecipients();
   const allItems = useItems(undefined, false);
   const [itemId, setItemId] = useState('');
-  const [personId, setPersonId] = useState('');
+  const [recipient, setRecipient] = useState('');
   const [qty, setQty] = useState('1');
   const [date, setDate] = useState(todayLocal());
   const [note, setNote] = useState('');
@@ -314,7 +314,7 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
   useEffect(() => {
     if (!open) return;
     setItemId(item ? String(item.id) : '');
-    setPersonId('');
+    setRecipient('');
     setQty('1');
     setDate(todayLocal());
     setNote('');
@@ -330,7 +330,7 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
     try {
       const r = await post<{ person: { id: number } }>('/api/people', { name: addName.trim() });
       await invalidateData();
-      setPersonId(String(r.person.id));
+      setRecipient(`p:${r.person.id}`);
       setAddName('');
       setAddOpen(false);
     } catch (err) {
@@ -350,7 +350,12 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
       }`,
       disabled: i.is_consumable || i.qty_available <= 0,
     }));
-  const personOptions: ComboOption[] = (people.data ?? []).filter((p) => p.active).map((p) => ({ id: String(p.id), label: p.name }));
+  const personOptions: ComboOption[] = (recipients.data ?? []).map((r) => ({
+    id: r.token,
+    label: r.name,
+    group: r.grp,
+    sub: r.grp === 'Users' ? `sign-in user${r.detail ? ' · ' + r.detail : ''}` : undefined,
+  }));
   const selected = item ?? (allItems.data ?? []).find((i) => String(i.id) === itemId) ?? null;
   const available = selected?.qty_available ?? 0;
   const over = Number(qty) > available;
@@ -360,8 +365,8 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
     setBusy(true);
     setError(null);
     try {
-      await post('/api/assignments', { item_id: Number(selected?.id), person_id: Number(personId), qty: Number(qty), issued_at: date, note });
-      const who = people.data?.find((p) => String(p.id) === personId)?.name;
+      await post('/api/assignments', { item_id: Number(selected?.id), recipient, qty: Number(qty), issued_at: date, note });
+      const who = personOptions.find((o) => o.id === recipient)?.label;
       toast('ok', `Issued ${qty} × ${selected?.name} to ${who}`);
       await invalidateData();
       onClose();
@@ -388,9 +393,9 @@ export function IssueModal({ open, onClose, item }: { open: boolean; onClose: ()
           </Field>
         )}
         <Field label="Person" error={fe.person_id} required
-          hint="People are the list of names you issue to (separate from sign-in Users). Manage them under Lists.">
-          <Combobox value={personId} onChange={setPersonId} options={personOptions}
-            placeholder="Search a person's name" emptyText="No matching person — add one below" />
+          hint="Shows your People list and your sign-in Users together. Issuing to a user adds them as a person automatically.">
+          <Combobox value={recipient} onChange={setRecipient} options={personOptions}
+            placeholder="Search people or users" emptyText="No match — add a new person below" />
           {can('admin') &&
             (addOpen ? (
               <div className="inline-add">

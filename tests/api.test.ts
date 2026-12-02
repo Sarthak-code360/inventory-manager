@@ -431,3 +431,32 @@ describe('owner (dev) role', () => {
     expect((await admin.patch(`/api/users/${anyUser.id}`, { role: 'dev' })).status).toBe(400);
   });
 });
+
+describe('recipients (people + users merged)', () => {
+  it('lists People and active Users together, but never the owner', async () => {
+    const r = await admin.get('/api/assignments/recipients');
+    expect(r.status).toBe(200);
+    const recs = r.body.recipients as { name: string; grp: string; detail: string }[];
+    expect(recs.some((x) => x.name === 'Rahul' && x.grp === 'People')).toBe(true);
+    expect(recs.some((x) => x.grp === 'Users')).toBe(true);
+    expect(recs.some((x) => x.detail === 'dev')).toBe(false);
+    expect(recs.some((x) => x.name === 'Owner')).toBe(false);
+  });
+
+  it('issuing to a user token promotes that user to a person', async () => {
+    const item = (await createItem(admin, { category: 'HW', name: 'Allen key set', qty_total: 2 })).body.item as Item;
+    const users = (await admin.get('/api/users')).body.users as { id: number; email: string }[];
+    const viewerUser = users.find((u) => u.email === 'viewer@test.local')!;
+    const r = await admin.post('/api/assignments', { item_id: item.id, recipient: `u:${viewerUser.id}`, qty: 1 });
+    expect(r.status).toBe(201);
+    expect(r.body.item.assigned_to).toContain('viewer');
+    const recs = (await admin.get('/api/assignments/recipients')).body.recipients as { name: string; grp: string }[];
+    const match = recs.filter((x) => x.name === 'viewer');
+    expect(match).toHaveLength(1);
+    expect(match[0].grp).toBe('People');
+  });
+
+  it('a viewer cannot list recipients', async () => {
+    expect((await viewer.get('/api/assignments/recipients')).status).toBe(403);
+  });
+});

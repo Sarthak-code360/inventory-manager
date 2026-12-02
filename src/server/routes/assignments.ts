@@ -25,6 +25,48 @@ async function getAssignment(q: Queryable, id: number) {
   return rows[0];
 }
 
+/**
+ * Everyone an item can be issued to: the People list plus active sign-in Users (editors/viewers/
+ * admins), merged. The owner account is never included. A user whose name already matches a person
+ * is shown once (as the person).
+ */
+assignmentsRouter.get('/recipients', requireRole('editor'), async (_req, res) => {
+  const { rows } = await getDb().query<{ token: string; name: string; grp: string; detail: string }>(
+    `SELECT token, name, grp, detail FROM (
+       SELECT 'p:' || p.id AS token, p.name AS name, 'People' AS grp, '' AS detail
+         FROM people p WHERE p.active
+       UNION ALL
+       SELECT 'u:' || u.id, u.name, 'Users', u.role
+         FROM users u
+        WHERE u.active AND u.role <> 'dev'
+          AND NOT EXISTS (SELECT 1 FROM people p WHERE p.active AND lower(p.name) = lower(u.name))
+     ) r ORDER BY grp, lower(name)`,
+  );
+  res.json({ recipients: rows });
+});
+
+/** Resolves a recipient token to a people.id, creating/reactivating a person for a user if needed. */
+async function resolveRecipient(q: Queryable, token: string): Promise<{ id: number; name: string }> {
+  const [kind, idStr] = token.split(':');
+  const id = Number(idStr);
+  if (kind === 'p') {
+    const r = await q.query<{ name: string; active: boolean }>('SELECT name, active FROM people WHERE id = $1', [id]);
+    if (!r.rows[0]) throw badRequest('Pick a person from the list', { recipient: 'Unknown person' });
+    if (!r.rows[0].active) throw badRequest(`${r.rows[0].name} is no longer active`, { recipient: 'Inactive' });
+    return { id, name: r.rows[0].name };
+  }
+  const u = await q.query<{ name: string; active: boolean; role: string }>('SELECT name, active, role FROM users WHERE id = $1', [id]);
+  if (!u.rows[0] || u.rows[0].role === 'dev') throw badRequest('Pick a person from the list', { recipient: 'Unknown person' });
+  if (!u.rows[0].active) throw badRequest(`${u.rows[0].name} is no longer active`, { recipient: 'Inactive' });
+  const existing = await q.query<{ id: number }>('SELECT id FROM people WHERE lower(name) = lower($1)', [u.rows[0].name]);
+  if (existing.rows[0]) {
+    await q.query('UPDATE people SET active = TRUE WHERE id = $1', [existing.rows[0].id]);
+    return { id: existing.rows[0].id, name: u.rows[0].name };
+  }
+  const ins = await q.query<{ id: number }>('INSERT INTO people (name) VALUES ($1) RETURNING id', [u.rows[0].name]);
+  return { id: ins.rows[0].id, name: u.rows[0].name };
+}
+
 assignmentsRouter.get('/', async (req, res) => {
   const where: string[] = [];
   const params: unknown[] = [];
@@ -60,9 +102,7 @@ assignmentsRouter.post('/', requireRole('editor'), async (req, res) => {
     if (item.is_consumable) {
       throw conflict('Consumables are not issued and returned. Ask the inventory owner to record them as used up.');
     }
-    const person = await q.query<{ name: string; active: boolean }>('SELECT name, active FROM people WHERE id = $1', [b.person_id]);
-    if (!person.rows[0]) throw badRequest('Pick a person from the people list', { person_id: 'Unknown person' });
-    if (!person.rows[0].active) throw badRequest(`${person.rows[0].name} is no longer active`, { person_id: 'Inactive' });
+    const recipient = await resolveRecipient(q, b.recipient ?? `p:${b.person_id}`);
     if (b.qty > item.available) {
       throw badRequest(
         item.available === 0
@@ -74,17 +114,17 @@ assignmentsRouter.post('/', requireRole('editor'), async (req, res) => {
     const { rows } = await q.query<{ id: number }>(
       `INSERT INTO assignments (item_id, person_id, qty, issued_at, note, issued_by)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [b.item_id, b.person_id, b.qty, issuedAt, b.note, req.user!.id],
+      [b.item_id, recipient.id, b.qty, issuedAt, b.note, req.user!.id],
     );
     await recordStockEvent(q, {
       item_id: b.item_id,
       kind: 'issue',
       delta_in_use: b.qty,
-      note: `To ${person.rows[0].name}${b.note ? ' - ' + b.note : ''}`,
+      note: `To ${recipient.name}${b.note ? ' - ' + b.note : ''}`,
       assignment_id: rows[0].id,
       user_id: req.user!.id,
     });
-    await audit(q, req, 'issue', 'assignment', rows[0].id, { item: item.item_code, person: person.rows[0].name, qty: b.qty });
+    await audit(q, req, 'issue', 'assignment', rows[0].id, { item: item.item_code, person: recipient.name, qty: b.qty });
     return { assignment: await getAssignment(q, rows[0].id), item: await getItem(q, b.item_id) };
   });
   res.status(201).json(result);

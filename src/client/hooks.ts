@@ -26,3 +26,7 @@ export const useItemDetail = (id: number | null) =>
     queryFn: () => get<{ item: Item; assignments: Assignment[]; events: import('../shared/types').StockEvent[] }>(`/api/items/${id}`),
     enabled: id !== null,
   });
+
+export interface Recipient { token: string; name: string; grp: string; detail: string }
+export const useRecipients = () =>
+  useQuery({ queryKey: ['recipients'], queryFn: () => get<{ recipients: Recipient[] }>('/api/assignments/recipients'), select: (d) => d.recipients });

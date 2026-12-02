@@ -105,13 +105,21 @@ export const stockSchema = z.discriminatedUnion('action', [
   }),
 ]);
 
-export const issueSchema = z.object({
-  item_id: z.coerce.number().int().positive(),
-  person_id: z.coerce.number().int().positive({ message: 'Pick a person from the list' }),
-  qty: z.coerce.number().int().min(1, 'Quantity must be at least 1').max(1_000_000),
-  issued_at: isoDate.optional(),
-  note: trimmed(500).default(''),
-});
+export const issueSchema = z
+  .object({
+    item_id: z.coerce.number().int().positive(),
+    // Either a person id (existing path) or a recipient token "p:<id>" (person) / "u:<id>" (sign-in user).
+    person_id: z.coerce.number().int().positive().optional(),
+    recipient: z
+      .string()
+      .trim()
+      .regex(/^[pu]:[0-9]{1,9}$/, 'Pick a person')
+      .optional(),
+    qty: z.coerce.number().int().min(1, 'Quantity must be at least 1').max(1_000_000),
+    issued_at: isoDate.optional(),
+    note: trimmed(500).default(''),
+  })
+  .refine((v) => v.person_id || v.recipient, { message: 'Pick a person', path: ['recipient'] });
 
 export const returnSchema = z.object({
   returned_at: isoDate.optional(),

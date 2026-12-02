@@ -6,6 +6,7 @@ export interface ComboOption {
   label: string;
   sub?: string;
   disabled?: boolean;
+  group?: string;
 }
 
 /**
@@ -109,20 +110,22 @@ export function Combobox({
         <ul className="combo-list" role="listbox">
           {shown.length === 0 && <li className="combo-empty">{emptyText}</li>}
           {shown.map((o, i) => (
-            <li
-              key={o.id}
-              role="option"
-              aria-selected={o.id === value}
-              className={`combo-opt${o.disabled ? ' disabled' : ''}${i === active ? ' active' : ''}`}
-              onMouseEnter={() => setActive(i)}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(o);
-              }}
-            >
-              <span className="combo-opt-label">{o.label}</span>
-              {o.sub && <span className="combo-opt-sub">{o.sub}</span>}
-            </li>
+            <div key={o.id}>
+              {o.group && o.group !== shown[i - 1]?.group && <div className="combo-group">{o.group}</div>}
+              <li
+                role="option"
+                aria-selected={o.id === value}
+                className={`combo-opt${o.disabled ? ' disabled' : ''}${i === active ? ' active' : ''}`}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(o);
+                }}
+              >
+                <span className="combo-opt-label">{o.label}</span>
+                {o.sub && <span className="combo-opt-sub">{o.sub}</span>}
+              </li>
+            </div>
           ))}
         </ul>
       )}

@@ -15,7 +15,7 @@ how many exist, who holds them, and what is broken. Built from *Inventory Manage
 | Location in office, Room / Rack / Shelf / Bin | Typed freely (with suggestions); new places are added to Lists → Locations automatically |
 | Procurement link must be `https://`, opens in a new tab | Validated in the browser, the API and a DB constraint |
 | In use, Assigned to (“Rahul (1), Priya (1)”), Available calculated, never typed | Computed live from the Assignments log |
-| Assignments log: every issue and return; person lookup | Assignments tab — pick a person to see what they hold now |
+| Assignments log: every issue and return; person lookup | Assignments tab — pick a person to see what they hold now. The issue picker lists People **and** sign-in Users together; issuing to a user adds them as a recipient automatically |
 | Summary: per-category totals, 0-available list, not-working list | Summary tab (built from the same rows as the sheets, so totals always match) |
 | Search, filter (location, assigned to, Available = 0, Not working > 0), sort any column | Every sheet; sticky header + sticky Item ID column |
 | Available red at 0, Not working amber above 0, incomplete rows red | Sheet styling |

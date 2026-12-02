@@ -476,3 +476,5 @@ dl.kv a { color: var(--accent); }
   .head-right { width: 100%; flex-direction: column; align-items: stretch; }
   .head-right .btn-cta { width: 100%; }
 }
+
+.combo-group { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 600; padding: 0.5rem 0.6rem 0.2rem; }
