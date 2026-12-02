@@ -29,8 +29,17 @@ Offices lose time on three questions: *Where is it? Who has it? What's broken or
 
 ## Screenshots
 
-> Add your own images to a `docs/` folder and link them here, e.g.
-> `![Overview](docs/overview.png)` · `![Item sheet](docs/items.png)` · `![Issue dialog](docs/issue.png)`
+**Overview** — stat tiles, stock-by-category chart, needs-attention list, and a global item search.
+
+![Overview](docs/overview.png)
+
+**Category sheet** — every item with its photo, ID, location, who holds it, and live availability; search, quick filters and sort.
+
+![Category sheet](docs/items.png)
+
+**Issue an item** — searchable pickers for the item and the recipient (People and sign-in Users in one list).
+
+![Issue an item](docs/issue.png)
 
 ## Tech stack
 
